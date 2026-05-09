@@ -21,4 +21,4 @@ Bitcoin prices -> 1 second resolution so not great.
 both crypto.py and main.py gather data. The size of price data is really huge so it is compressed. Soon we might run out of storage space..
 
 
-it looks like polymarket has a tax of 0.07 or 7% for the crypto market. 
+it looks like polymarket has a tax of 0.07 or 7% for the crypto market. Yikes. However, this is partially reduced if I place buy/sell orders as i make a liquidity reward thing(?)

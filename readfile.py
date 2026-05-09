@@ -1,7 +1,7 @@
 import gzip
 
-#FILE = "btc_price_history/history"
-FILE = "price_history/btc-updown-5m-1778333400"
+FILE = "btc_price_history/history"
+#FILE = "price_history/btc-updown-5m-1778333400"
 
 with open(FILE + ".json.gz", "rb") as f:
     compressed = f.read()
