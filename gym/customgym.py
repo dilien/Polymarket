@@ -6,7 +6,7 @@ from gymnasium.utils.env_checker import check_env
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from stable_baselines3 import A2C
+from stable_baselines3 import A2C, PPO
 
 from state import State
 
@@ -72,13 +72,12 @@ class CustomEnv(gym.Env):
 
         reward = 0
         for token in range(0, 2):
-            if prev_state[token][1] != self.state[token][1]:
-                c = self.state[token][1] - prev_state[token][1]
-                reward += c * self.tokens[token]
+            if prev_state.prices[token][1] != self.state.prices[token][1]:
+                c = self.state.prices[token][1] - prev_state.prices[token][1]
+                reward += c * self.tokens[token] * 100
 
 
         #return observation, reward, terminated, truncated, info
-        self.states = []
 
         observation = self._get_observation(self.state)
         info = self._get_info()
@@ -104,6 +103,7 @@ class CustomEnv(gym.Env):
 
 
         super().reset(seed = seed)
+        print("simulation loaded... States:", len(self.states))
         return observation, info
 
     def render(self):
@@ -130,11 +130,10 @@ class CustomEnv(gym.Env):
             
             raw_books = sorted(raw_books, key=lambda x: int(x["timestamp"]))
             #turn this into a (99, 2) array per state, and then list future states as an array
-
             self.states = []
-            for i in range(0, len(raw_books), 1):
+            for i in range(0, len(raw_books)-1, 1):
                 raw_a = raw_books[i]
-                raw_b = raw_books[i]
+                raw_b = raw_books[i+1]
                 if raw_a["asset_id"] == raw_b["asset_id"] or raw_a["timestamp"] != raw_b["timestamp"]:
                     continue
                 
@@ -155,7 +154,7 @@ class CustomEnv(gym.Env):
                 content = f.read()
                 self.file_data = content.split("\n")
                 return
-        path / ".gz"
+        path = path / ".gz"
         if path.exists():
             with open(path, "rb") as f:
                 content = f.read()
@@ -167,7 +166,7 @@ class CustomEnv(gym.Env):
     
     def increment_state(self) -> bool:
         self.state_id += 1
-        if len(self.states) >= self.state_id:
+        if self.state_id >= len(self.states):
             return False
         self.state = self.states[self.state_id]
         return True
@@ -197,15 +196,14 @@ class CustomEnv(gym.Env):
         return arr1, arr2, time_left
 
 env = CustomEnv()
-env.read_file("btc-updown-5m-1778326500.json")
 check_env(env)
 
-model = A2C("MultiInputPolicy", env, verbose=1)
-model.learn(total_timesteps=10_000)
+model = PPO("MultiInputPolicy", env, verbose=1)
+model.learn(total_timesteps=100_000)
 
 vec_env = model.get_env()
 obs = vec_env.reset()
 for i in range(1000):
     action, _state = model.predict(obs, deterministic=True)
     obs, reward, done, info = vec_env.step(action)
-    vec_env.render("human")
+    vec_env.render("rgb")

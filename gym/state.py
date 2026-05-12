@@ -20,9 +20,9 @@ class State:
         a = self.parse_book(book_a)
         b = self.parse_book(book_b)
             
-        c = np.column_stack((a, b))
+        c = np.array((a, b))
         self.books = c
-        self.time_left = 300000 - (book_a["timestamp"] % 300000)
+        self.time_left = 300000 - (int(book_a["timestamp"]) % 300000)
 
         self.derive_prices()
 
